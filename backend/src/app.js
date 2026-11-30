@@ -13,8 +13,10 @@ app.use(cookieParser())
 
 // require all the routes here 
 const authRouter = require('./routes/userRoutes')
+const interviewRouter  = require('./routes/interviewRoutes')
 
 // using all the routes here
 app.use('/api/auth',authRouter)
+app.use('/api/interview',interviewRouter)
 
 module.exports = app;

@@ -91,7 +91,17 @@ const interviewReportSchema = new mongoose.Schema({
      technicalQuestions:[ technicalQuestionSchema ],
      behavioralQuestions: [ behavioralQuestionSchema] ,
      skillGaps : [ skillGapsSchema ],
-     preparationPlans : [ preparationPlanSchema ] 
+     preparationPlans : [ preparationPlanSchema ] ,
+
+     user:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'users',
+        required:true
+     },
+       title: {
+        type: String,
+        required: [ true, "Job title is required" ]
+    }
 
 },{
     timestamps: true
