@@ -5,7 +5,7 @@ import "../auth.form.scss";
 import { useDispatch, useSelector } from "react-redux";
 import { registerUser } from "../services/auth.api";
 import { toast } from "react-toastify";
-import Loading from "../../../pages/Loading";
+import Loading from "../../../component/Loading.jsx";
 
 const Register = () => {
 

@@ -10,7 +10,7 @@ const App = () => {
     dispatch(getProfile())
   },[dispatch])
   return (
-   <RouterProvider router={router}></RouterProvider>
+    <RouterProvider router={router} />
   )
 }
 

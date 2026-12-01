@@ -1,9 +1,59 @@
-
+import  { useRef, useState } from 'react'
+import Loading from '../../../component/Loading.jsx'
+import { useDispatch,useSelector } from 'react-redux'
 import "../styles/Home.scss"
+import { generateInterviewReport } from '../services/ai.api';
+import { toast } from "react-toastify";
+import { useNavigate } from 'react-router';
+
+
 const HomePage = () => {
 
-    const handleGenerateReport=()=>{}
+    const navigate = useNavigate();
+    const resumeInputRef = useRef()
+    const dispatch = useDispatch();
+    const { isLoading, allInterviewReports } = useSelector(state => state.interview);
+
+    const [formData, setFormData] = useState({
+        jobDescription: "",
+        // resume: null,
+        selfDescription: ""
+    });
+    const [resumeName, setResumeName] = useState("");
+
+    const handleChanges = (e) => {
+        const { name, value } = e.target;
+        setFormData(prevState => ({
+            ...prevState,
+            [name]: value
+        }));
+    };
+    const handleGenerateReport=async (e)=>{
+        e.preventDefault();
+        try{
+            const resume = resumeInputRef.current.files[ 0 ];
+            const data = new FormData();
+
+           data.append("jobDescription", formData.jobDescription);
+    data.append("selfDescription", formData.selfDescription);
+            if (resume) {
+                data.append("resume", resume);
+            }
+           const response = await  dispatch(generateInterviewReport(data)).unwrap();; 
+            toast.success("Generating your interview strategy...");   
+             navigate(`/interview/${response.interviewReport._id}`);
+         
+        } catch (err) {
+            console.error("Error generating interview report:", err);
+            toast.error("Failed to generate interview strategy.");
+        }
+    }
   return (
+    <>
+    {isLoading && (
+        <Loading message="Generating your interview strategy...Please wait this may take some time ." />
+      )}
+    
     <div className='home-page'>
 
             {/* Page Header */}
@@ -26,12 +76,15 @@ const HomePage = () => {
                             <span className='badge badge--required'>Required</span>
                         </div>
                         <textarea
-                            // onChange={(e) => { setJobDescription(e.target.value) }}
+                       value={formData.jobDescription}
+                        onChange={handleChanges}
+                            id='jobDescription'
+                            name='jobDescription'
                             className='panel__textarea'
                             placeholder={`Paste the full job description here...\ne.g. 'Senior Frontend Engineer at Google requires proficiency in React, TypeScript, and large-scale system design...'`}
                             maxLength={5000}
                         />
-                        <div className='char-counter'>0 / 5000 chars</div>
+                        <div className='char-counter'> {formData.jobDescription.length}  / 5000 chars</div>
                     </div>
 
                     {/* Vertical Divider */}
@@ -47,26 +100,68 @@ const HomePage = () => {
                         </div>
 
                         {/* Upload Resume */}
-                        <div className='upload-section'>
-                            <label className='section-label'>
-                                Upload Resume
-                                <span className='badge badge--best'>Best Results</span>
-                            </label>
-                            <label className='dropzone' htmlFor='resume'>
-                                <span className='dropzone__icon'>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 16 12 12 8 16" /><line x1="12" y1="12" x2="12" y2="21" /><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" /></svg>
-                                </span>
-                                <p className='dropzone__title'>Click to upload or drag &amp; drop</p>
-                                <p className='dropzone__subtitle'>PDF or DOCX (Max 5MB)</p>
-                                <input 
-                                // ref={resumeInputRef} 
-                                hidden
-                                 type='file' 
-                                 id='resume' 
-                                 name='resume' 
-                                 accept='.pdf,.docx' />
-                            </label>
-                        </div>
+                       
+                            <div className="upload-section">
+                                <label className="section-label">
+                                    Upload Resume
+                                    <span className="badge badge--best">Best Results</span>
+                                </label>
+
+                                <label className="dropzone" htmlFor="resume">
+
+                                    <span className="dropzone__icon">
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            width="28"
+                                            height="28"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <polyline points="16 16 12 12 8 16" />
+                                            <line x1="12" y1="12" x2="12" y2="21" />
+                                            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" />
+                                        </svg>
+                                    </span>
+
+                                    {resumeName ? (
+                                        <>
+                                            <p className="dropzone__title">
+                                                {resumeName}
+                                            </p>
+                                            <p className="dropzone__subtitle">
+                                                Resume uploaded successfully
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <p className="dropzone__title">
+                                                Click to upload or drag & drop
+                                            </p>
+                                            <p className="dropzone__subtitle">
+                                                PDF (Max 5MB)
+                                            </p>
+                                        </>
+                                    )}
+
+                                    <input
+                                        ref={resumeInputRef}
+                                        hidden
+                                        type="file"
+                                        id="resume"
+                                        name="resume"
+                                        accept=".pdf"
+                                        onChange={(e) => {
+                                            const file = e.target.files[0];
+                                            setResumeName(file ? file.name : "");
+                                        }}
+                                    />
+                                </label>
+                            </div>
+
 
                         {/* OR Divider */}
                         <div className='or-divider'><span>OR</span></div>
@@ -75,11 +170,12 @@ const HomePage = () => {
                         <div className='self-description'>
                             <label className='section-label' htmlFor='selfDescription'>Quick Self-Description</label>
                             <textarea
-                                // onChange={(e) => { setSelfDescription(e.target.value) }}
                                 id='selfDescription'
                                 name='selfDescription'
                                 className='panel__textarea panel__textarea--short'
                                 placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
+                                onChange={handleChanges}
+
                             />
                         </div>
 
@@ -106,11 +202,11 @@ const HomePage = () => {
             </div>
 
             {/* Recent Reports List */}
-            {/* {reports.length > 0 && (
+            {allInterviewReports.length > 0 && (
                 <section className='recent-reports'>
                     <h2>My Recent Interview Plans</h2>
                     <ul className='reports-list'>
-                        {reports.map(report => (
+                        {allInterviewReports.map(report => (
                             <li key={report._id} className='report-item' onClick={() => navigate(`/interview/${report._id}`)}>
                                 <h3>{report.title || 'Untitled Position'}</h3>
                                 <p className='report-meta'>Generated on {new Date(report.createdAt).toLocaleDateString()}</p>
@@ -119,7 +215,7 @@ const HomePage = () => {
                         ))}
                     </ul>
                 </section>
-            )} */}
+            )}
 
             {/* Page Footer */}
             <footer className='page-footer'>
@@ -128,6 +224,7 @@ const HomePage = () => {
                 <a href='#'>Help Center</a>
             </footer>
         </div>
+    </>
   )
 }
 

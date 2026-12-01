@@ -5,7 +5,7 @@ import "../auth.form.scss";
 import { useDispatch, useSelector } from "react-redux";
 import { loginUser } from "../services/auth.api.js";
 import { toast } from "react-toastify";
-import Loading from "../../../pages/Loading.jsx";
+import Loading from "../../../component/Loading.jsx";
 
 
 const Login = () => {

@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux"
-import Loading from "../../../pages/Loading"
+import Loading from "../../../component/Loading.jsx"
 import { Navigate } from "react-router";
 
 const Protected = ({children}) => {
