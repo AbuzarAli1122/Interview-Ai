@@ -52,4 +52,47 @@ async function generateInterviewReportController(req, res) {
     }
 }
 
-module.exports = { generateInterviewReportController };
+
+async function getInterViewReportById (req,res) {
+    try {
+        const { interviewId } = req.params
+        const interviewReport = await interviewReportModel.findOne( { _id:interviewId , user: req.user.id})
+        if(!interviewReport){
+            return res.status(401).json({
+                message:"Interview Report Not found"
+            })
+        }
+
+         res.status(200).json({
+                message:"Interview Report fetch Successfully",
+                interviewReport
+            })
+    } catch (error) {
+        console.log(error.message)
+         return res.status(401).json({
+            success: false,
+            message: "Interview Report Not found",
+        });
+    }
+}
+
+async function getAllReports (req,res){
+    try {
+        const interviewReport = await interviewReportModel.find({user:req.user.id}).sort({createdAt:-1}).select("-resume -selfDescription -jobDescription -_v -technicalQuestions -behavioralQuestions -skillGaps -preparationPlans")
+        
+        res.status(200).json({
+            message:"Interview Report fetch Successfully",
+            interviewReport
+        })
+        
+    } catch (error) {
+         console.log(error.message)
+         return res.status(401).json({
+            success: false,
+            message: "Interview Report Not found",
+        });
+
+    }
+}
+
+module.exports = { generateInterviewReportController, getInterViewReportById, getAllReports };
