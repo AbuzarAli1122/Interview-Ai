@@ -1,8 +1,8 @@
-import  { useRef, useState } from 'react'
+import  { useEffect, useRef, useState } from 'react'
 import Loading from '../../../component/Loading.jsx'
 import { useDispatch,useSelector } from 'react-redux'
 import "../styles/Home.scss"
-import { generateInterviewReport } from '../services/ai.api';
+import { generateInterviewReport, getAllInterviewReports } from '../services/ai.api';
 import { toast } from "react-toastify";
 import { useNavigate } from 'react-router';
 
@@ -13,6 +13,14 @@ const HomePage = () => {
     const resumeInputRef = useRef()
     const dispatch = useDispatch();
     const { isLoading, allInterviewReports } = useSelector(state => state.interview);
+
+
+    useEffect(() => {
+        // Fetch all interview reports when the component mounts
+        dispatch(getAllInterviewReports());
+    }, [dispatch]);
+
+    console.log("allInterviewReports", allInterviewReports);
 
     const [formData, setFormData] = useState({
         jobDescription: "",
@@ -202,7 +210,7 @@ const HomePage = () => {
             </div>
 
             {/* Recent Reports List */}
-            {allInterviewReports.length > 0 && (
+            {allInterviewReports?.length > 0 && (
                 <section className='recent-reports'>
                     <h2>My Recent Interview Plans</h2>
                     <ul className='reports-list'>
