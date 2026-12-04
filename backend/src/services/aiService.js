@@ -179,9 +179,12 @@ Requirements:
 
 async function generatePdfFromHtml(htmlContent) {
     const browser = await puppeteer.launch({
-        executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-        headless: true
-    });
+    headless: true,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox'
+    ]
+  });
 
     try {
         const page = await browser.newPage();
@@ -302,7 +305,7 @@ const prompt = `Generate resume for a candidate with the following details:
             if (isRetryable) {
                 continue;
             }
-            throw error;
+           throw lastError || new Error('All Gemini models failed to generate the resume');
         }
     }
 

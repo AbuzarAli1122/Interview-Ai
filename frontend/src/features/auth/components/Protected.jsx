@@ -10,7 +10,6 @@ const Protected = ({children}) => {
     if (!isInitialized) {
     return <Loading message="Checking Authentication..." />;
   }
-     // Redirect unauthenticated users
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
