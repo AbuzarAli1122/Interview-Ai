@@ -3,15 +3,18 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
     generateInterviewReport,
     getAllInterviewReports,
-    getInterviewReportById
+    getInterviewReportById,
+    downloadResumePdf
 } from './ai.api.js'
 
 const initialState = {
     report: null,
     allInterviewReports: [],
     isLoading: false,
+    isDownloadingResume: false,
+    downloadError: null,
     error: null,
-    message: null
+    // message: null
 }
 
 
@@ -74,6 +77,20 @@ const aiSlice = createSlice({
             .addCase(getInterviewReportById.rejected, (state, action) => {
                 state.isLoading = false;
                 state.error = action.payload;
+            })
+
+        // Download Resume PDF
+        builder
+            .addCase(downloadResumePdf.pending, (state) => {
+                state.isDownloadingResume = true;
+                state.downloadError = null;
+            })
+              .addCase(downloadResumePdf.fulfilled, (state) => {
+                state.isDownloadingResume = false;
+            })
+            .addCase(downloadResumePdf.rejected, (state, action) => {
+                state.isDownloadingResume = false;
+                state.downloadError =  action.payload?.message || "Failed to download resume";
             })
     }
 })

@@ -14,7 +14,6 @@ const Login = () => {
     const navigate= useNavigate()
     const { isLoading } = useSelector( state => state.auth)
 
-    // states
   const [showPassword, setShowPassword] = useState(false);
   const [ formData, setFormData ] = useState({
     email:'',

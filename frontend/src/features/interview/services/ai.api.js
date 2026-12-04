@@ -51,3 +51,20 @@ export const getInterviewReportById = createAsyncThunk(
         }
     }
 )
+
+// Download Resume PDF
+export const downloadResumePdf = createAsyncThunk(
+    "interview/downloadResumePdf",
+    async (interviewId, { rejectWithValue }) => {
+        try {
+            const response = await axiosInstance.post(`/interview/resume/pdf/${interviewId}`,null, {
+                responseType: 'blob', // Important for handling binary data
+            });
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(
+                error.response?.data || { message: error.message }
+            );
+        }
+    }
+)

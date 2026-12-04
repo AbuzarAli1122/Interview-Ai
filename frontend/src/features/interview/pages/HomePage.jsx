@@ -14,20 +14,16 @@ const HomePage = () => {
     const dispatch = useDispatch();
     const { isLoading, allInterviewReports } = useSelector(state => state.interview);
 
-
-    useEffect(() => {
-        // Fetch all interview reports when the component mounts
-        dispatch(getAllInterviewReports());
-    }, [dispatch]);
-
-    console.log("allInterviewReports", allInterviewReports);
-
-    const [formData, setFormData] = useState({
+     const [formData, setFormData] = useState({
         jobDescription: "",
-        // resume: null,
         selfDescription: ""
     });
     const [resumeName, setResumeName] = useState("");
+
+
+    useEffect(() => {
+        dispatch(getAllInterviewReports());
+    }, [dispatch]);
 
     const handleChanges = (e) => {
         const { name, value } = e.target;

@@ -1,6 +1,9 @@
 const { GoogleGenAI, Type } = require("@google/genai");
 const { z } = require("zod");
 
+const puppeteer = require("puppeteer");
+const { zodToJsonSchema } = require("zod-to-json-schema");
+
 const ai = new GoogleGenAI({
     apiKey: process.env.GOOGLE_GEMINI_API_KEY
 });
@@ -171,4 +174,141 @@ Requirements:
     throw lastError || new Error("All Gemini models failed to generate a report");
 }
 
-module.exports = generateInterviewReport;
+
+//  Generate Resume PDF from HTML content using Puppeteer
+
+async function generatePdfFromHtml(htmlContent) {
+    const browser = await puppeteer.launch({
+        executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+        headless: true
+    });
+
+    try {
+        const page = await browser.newPage();
+
+        await page.setContent(htmlContent, {
+            waitUntil: "networkidle0"
+        });
+
+        const pdfBuffer = await page.pdf({
+            format: "A4",
+            printBackground: true,
+            margin: {
+                top: "20mm",
+                bottom: "20mm",
+                left: "15mm",
+                right: "15mm"
+            }
+        });
+
+        return pdfBuffer;
+
+    } finally {
+        await browser.close();
+    }
+}
+
+
+async function generateResumePdf({resume, selfDescription, jobDescription}) {
+
+    const resumePdfSchema = z.object({
+        html: z.string().describe("The HTML content of the resume which can be converted to PDF using any library like puppeteer").min(1)
+    });
+     
+const prompt = `Generate resume for a candidate with the following details:
+    Resume: ${resume}
+    Self Description: ${selfDescription}
+    Job Description: ${jobDescription}
+
+    The response should be a JSON object with a single field "html" which contains the HTML content of the resume that can be converted to PDF using Puppeteer.
+
+    The resume should be tailored to the given job description and highlight the candidate's strengths and relevant experience.
+    The HTML should be well-formatted, structured, professional, and visually appealing.
+    The content should sound natural and human-written, not AI-generated.
+    Use simple professional colors and fonts.
+    The resume must be ATS-friendly and easily parsable.
+    Keep the resume ideally 1-2 pages long.
+
+    RESUME HEADER DESIGN REQUIREMENTS:
+    - Center the candidate's name at the top of the page.
+    - Center the professional job title directly below the name.
+    - Center all contact information, including location, phone, email, GitHub, LinkedIn, and Portfolio.
+    - Keep contact information compact and professionally organized.
+    - Use text-align: center for the header container.
+    - Use flexbox with justify-content: center and flex-wrap: wrap for contact details if appropriate.
+    - Add a subtle horizontal divider below the header.
+    - Keep all remaining resume sections left-aligned.
+    - Do not center the entire resume; only center the header.
+
+    PROJECT SECTION SPACING AND LAYOUT REQUIREMENTS:
+    - Display all projects in a compact, continuous vertical list.
+    - Each project must appear immediately after the previous project.
+    - Maintain a consistent vertical gap of approximately 10px to 14px between projects.
+    - Do not add large empty spaces between project entries.
+    - Do not use justify-content: space-between or space-around.
+    - Do not assign fixed heights or min-heights to project containers.
+    - Avoid unnecessary margins and padding.
+    - Keep project titles, technologies, links, and bullet points grouped together.
+    - Use margin-bottom: 12px for each project container.
+    - Keep bullet points closely spaced with approximately 3px to 5px vertical spacing.
+    - Do not force each project onto a separate page.
+    - Avoid unnecessary page breaks between projects.
+    - Use break-inside: avoid for individual project entries where possible.
+    - Allow the project list to flow naturally across pages.
+
+    CSS REQUIREMENTS:
+    - Use normal document flow for all resume sections.
+    - Use display: block for project containers.
+    - Do not use fixed-height layouts.
+    - Use compact margins and padding.
+    - Ensure there are no unnecessary blank spaces between sections or projects.
+
+    FINAL REQUIREMENTS:
+    - Return valid JSON containing only the "html" field.
+    - Include all CSS inside the HTML document.
+    - Ensure the HTML is compatible with Puppeteer PDF generation.
+    - Maintain consistent spacing and typography throughout the resume.
+`;
+
+        
+    let lastError = null;
+    
+     for (const model of MODELS) {
+        try {
+            const response = await ai.models.generateContent({
+                model,
+                contents: prompt,
+                config: {
+                    responseMimeType: "application/json",
+                    responseSchema: zodToJsonSchema(resumePdfSchema)
+                }
+            });
+
+            const jsonContent =  JSON.parse(response.text);
+            const pdfBuffer = await generatePdfFromHtml(jsonContent.html);
+            return pdfBuffer;
+
+            
+        } 
+        catch (error) {
+            lastError = error;
+            console.warn(`Model ${model} failed:`, error.name || error.status || error.message);
+
+            const isRetryable =
+                error.name === "ZodError" ||
+                error instanceof SyntaxError ||
+                [503, 429, 404, 500].includes(error.status);
+
+            if (isRetryable) {
+                continue;
+            }
+            throw error;
+        }
+    }
+
+}
+
+module.exports = {
+    generateInterviewReport,
+    generateResumePdf
+};

@@ -1,6 +1,21 @@
 
+// ── Theme Variables ───────────────────────────────────────
+$bg-page: #0d1117;
+$bg-card: #161b22;
+$bg-input: #1e2535;
+$border-color: #2a3348;
+
+$text-primary: #e6edf3;
+$text-muted: #7d8590;
+
+$accent: #ff2d78;
+$accent-hover: #e1034d;
+
+$font-stack: system-ui, -apple-system, BlinkMacSystemFont,
+  'Segoe UI', Roboto, sans-serif;
 
 
+// ── Auth Page ─────────────────────────────────────────────
 .auth-page {
   min-height: 100vh;
   width: 100%;
@@ -8,79 +23,109 @@
   justify-content: center;
   align-items: center;
   padding: 1.5rem;
-  background: linear-gradient(135deg, #f8f9ff, #eef1ff);
 
+  background: $bg-page;
+  color: $text-primary;
+  font-family: $font-stack;
+
+  box-sizing: border-box;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  // ── Form Container ──────────────────────────────────────
   .form-container {
     width: 100%;
-    max-width: 420px;
+    max-width: 440px;
     padding: 2.5rem;
+
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
 
-    background: #ffffff;
-    border-radius: 1.25rem;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+    background: $bg-card;
+    border: 1px solid $border-color;
+    border-radius: 1rem;
+
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
   }
 
+  // ── Form Header ─────────────────────────────────────────
   .form-header {
     text-align: center;
 
     h1 {
-      font-size: 1.8rem;
+      font-size: clamp(1.5rem, 4vw, 1.8rem);
       font-weight: 700;
-      color: #1e293b;
+      color: $text-primary;
       margin-bottom: 0.5rem;
     }
 
     p {
-      color: #64748b;
+      color: $text-muted;
       font-size: 0.9rem;
+      line-height: 1.5;
     }
   }
 
+  // ── Form ────────────────────────────────────────────────
   form {
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
+    width: 100%;
   }
 
+  // ── Input Groups ────────────────────────────────────────
   .input-group {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    width: 100%;
 
     label {
       font-size: 0.9rem;
       font-weight: 600;
-      color: #334155;
+      color: $text-primary;
     }
 
     input {
       width: 100%;
-      box-sizing: border-box;
-      border: 1px solid #e2e8f0;
-      outline: none;
+      min-width: 0;
       padding: 0.85rem 1rem;
+
+      border: 1px solid $border-color;
       border-radius: 0.65rem;
+
+      outline: none;
       font-size: 0.95rem;
-      background: #f8fafc;
-      transition: 0.2s ease;
+      font-family: $font-stack;
+
+      background: $bg-input;
+      color: $text-primary;
+
+      transition: border-color 0.2s ease,
+                  box-shadow 0.2s ease;
 
       &::placeholder {
-        color: #94a3b8;
+        color: $text-muted;
       }
 
       &:focus {
-        border-color: #e1034d;
-        background: #ffffff;
-        box-shadow: 0 0 0 3px rgba(225, 3, 77, 0.1);
+        border-color: $accent;
+        background: $bg-input;
+        box-shadow: 0 0 0 3px rgba($accent, 0.12);
       }
     }
   }
 
+  // ── Password Wrapper ────────────────────────────────────
   .password-wrapper {
     position: relative;
+    width: 100%;
 
     input {
       padding-right: 4rem;
@@ -91,46 +136,146 @@
       right: 1rem;
       top: 50%;
       transform: translateY(-50%);
+
       border: none;
       background: transparent;
-      color: #e1034d;
+
+      color: $accent;
       cursor: pointer;
       font-weight: 600;
+      font-size: 0.85rem;
+
+      &:hover {
+        color: lighten($accent, 10%);
+      }
     }
   }
 
+  // ── Links ───────────────────────────────────────────────
   a {
-    color: #e1034d;
+    color: $accent;
     text-decoration: none;
     font-weight: 600;
+    transition: color 0.2s ease;
 
     &:hover {
+      color: lighten($accent, 10%);
       text-decoration: underline;
     }
   }
 
-  error-message{
-     color: #d5044a;
-     font-size: 0.9rem;
-      font-weight: 600;
+  // ── Error Message ───────────────────────────────────────
+  .error-message {
+    color: $accent;
+    font-size: 0.85rem;
+    font-weight: 600;
   }
 
-
- 
-
+  // ── Register Text ───────────────────────────────────────
   .register-text {
     text-align: center;
     font-size: 0.9rem;
-    color: #64748b;
+    color: $text-muted;
+    line-height: 1.6;
+  }
+
+  // ── Primary Button ──────────────────────────────────────
+  .primary-button {
+    width: 100%;
+    padding: 0.9rem;
+
+    border: none;
+    border-radius: 0.65rem;
+
+    background: linear-gradient(
+      135deg,
+      $accent,
+      darken($accent, 10%)
+    );
+
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.25s ease;
+
+    &:hover:not(:disabled) {
+      background: $accent-hover;
+      transform: translateY(-1px);
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
 }
 
+
+// ── Tablet ────────────────────────────────────────────────
+@media (max-width: 768px) {
+  .auth-page {
+    padding: 1.5rem;
+
+    .form-container {
+      max-width: 420px;
+      padding: 2rem;
+    }
+  }
+}
+
+
+// ── Mobile ────────────────────────────────────────────────
 @media (max-width: 480px) {
   .auth-page {
     padding: 1rem;
 
     .form-container {
-      padding: 1.75rem;
+      padding: 1.5rem;
+      gap: 1.25rem;
+      border-radius: 0.85rem;
+    }
+
+    .form-header {
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      p {
+        font-size: 0.85rem;
+      }
+    }
+
+    .input-group {
+      input {
+        padding: 0.8rem;
+        font-size: 0.9rem;
+      }
+    }
+
+    .primary-button {
+      padding: 0.85rem;
+    }
+  }
+}
+
+
+// ── Small Mobile ──────────────────────────────────────────
+@media (max-width: 360px) {
+  .auth-page {
+    padding: 0.75rem;
+
+    .form-container {
+      padding: 1.15rem;
+    }
+
+    .form-header h1 {
+      font-size: 1.35rem;
     }
   }
 }
