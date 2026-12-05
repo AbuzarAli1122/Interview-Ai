@@ -14,21 +14,52 @@ async function extractResumeText(buffer) {
 
 async function generateInterviewReportController(req, res) {
     try {
-        const resumeContent = await extractResumeText(req.file.buffer);
         const { selfDescription, jobDescription } = req.body;
 
-        const interViewReportByAi = await generateInterviewReport({
+        // Step 1: Validate job description
+        if (!jobDescription?.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Job description is required."
+            });
+        }
+
+        // Step 2: Check whether user provided at least one input
+        if (!req.file && !selfDescription?.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Please upload a resume or provide a self description."
+            });
+        }
+
+           // Step 3: Extract resume text only if a file exists
+        let resumeContent = "";
+
+        if (req.file) {
+            resumeContent = await extractResumeText(req.file.buffer);
+
+            if (!resumeContent.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Could not extract text from the uploaded resume."
+                });
+            }
+        }
+
+          const reportInput = {
             resume: resumeContent,
-            selfDescription,
-            jobDescription
-        });
+            selfDescription: selfDescription?.trim() || "",
+            jobDescription: jobDescription.trim()
+        };
+
+         const interViewReportByAi = await generateInterviewReport(reportInput);
 
         const interViewReport = await interviewReportModel.create({
+             ...interViewReportByAi,
             user: req.user.id,
             resume: resumeContent,
-            selfDescription,
-            jobDescription,
-            ...interViewReportByAi
+            selfDescription: selfDescription?.trim() || "",
+            jobDescription: jobDescription.trim()
         });
 
         return res.status(201).json({

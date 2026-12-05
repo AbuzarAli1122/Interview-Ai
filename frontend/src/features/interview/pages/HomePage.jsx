@@ -43,8 +43,17 @@ const HomePage = () => {
             if (resume) {
                 data.append("resume", resume);
             }
+            if (!formData.jobDescription.trim()) {
+    toast.error("Please enter the job description.");
+    return;
+}
+
+if (!resume && !formData.selfDescription.trim()) {
+    toast.error("Please upload a resume or provide a self-description.");
+    return;
+}
            const response = await  dispatch(generateInterviewReport(data)).unwrap();; 
-            toast.success("Generating your interview strategy...");   
+            toast.success("Interview strategy generated successfully!");
              navigate(`/interview/${response.interviewReport._id}`);
          
         } catch (err) {
@@ -179,6 +188,7 @@ const HomePage = () => {
                                 className='panel__textarea panel__textarea--short'
                                 placeholder="Briefly describe your experience, key skills, and years of experience if you don't have a resume handy..."
                                 onChange={handleChanges}
+                                 value={formData.selfDescription}
 
                             />
                         </div>
