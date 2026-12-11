@@ -5,6 +5,7 @@ import "../styles/Home.scss"
 import { generateInterviewReport, getAllInterviewReports } from '../services/ai.api';
 import { toast } from "react-toastify";
 import { useNavigate } from 'react-router';
+import { logoutUser } from '../../auth/services/auth.api.js';
 
 
 const HomePage = () => {
@@ -61,6 +62,19 @@ if (!resume && !formData.selfDescription.trim()) {
             toast.error("Failed to generate interview strategy.");
         }
     }
+    const handleLogout = async () => {
+    try {
+        await dispatch(logoutUser()).unwrap();
+
+        toast.success("Logged out successfully!");
+
+        navigate("/login", { replace: true });
+
+    } catch (error) {
+        console.error("Logout Error:", error);
+        toast.error(error || "Logout failed");
+    }
+};
   return (
     <>
     {isLoading && (
@@ -110,6 +124,13 @@ if (!resume && !formData.selfDescription.trim()) {
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
                             </span>
                             <h2>Your Profile</h2>
+                             <button
+            type="button"
+            className="logout-btn"
+            onClick={handleLogout}
+        >
+            Logout
+        </button>
                         </div>
 
                         {/* Upload Resume */}

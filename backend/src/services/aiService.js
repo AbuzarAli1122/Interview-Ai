@@ -115,7 +115,10 @@ const geminiResponseSchema = {
     ]
 };
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function generateInterviewReport({ resume, selfDescription, jobDescription }) {
+   
     const prompt = `
 You are an expert senior technical interviewer.
 Analyze the candidate's Resume, Self Description, and the Job Description below, and generate a detailed, personalized interview preparation report.
@@ -137,37 +140,53 @@ Requirements:
 
     let lastError = null;
 
-    for (const model of MODELS) {
-        try {
-            const response = await ai.models.generateContent({
-                model,
-                contents: prompt,
-                config: {
-                    responseMimeType: "application/json",
-                    responseSchema: geminiResponseSchema
+    for (let round = 1; round <= 2; round++) {
+        for (const model of MODELS) {
+            try {
+                const response = await ai.models.generateContent({
+                    model,
+                    contents: prompt,
+                    config: {
+                        responseMimeType: "application/json",
+                        responseSchema: geminiResponseSchema
+                    }
+                });
+
+                const rawResponse = response.text;
+                if (!rawResponse) {
+                    throw new Error(`Empty response from ${model}`);
                 }
-            });
 
-            const rawResponse = response.text;
-            if (!rawResponse) {
-                throw new Error(`Empty response from ${model}`);
+                const parsedResponse = JSON.parse(rawResponse);
+
+                const validatedResponse = interviewReportSchema.parse(parsedResponse);
+
+                return validatedResponse;
+            } catch (error) {
+                lastError = error;
+                console.warn(`Model ${model} failed:`, {
+                    name: error.name,
+                    message: error.message,
+                    status: error.status
+                });
+
+                const isRetryable =
+                    error.name === "ZodError" ||
+                    error instanceof SyntaxError ||
+                    [503, 429, 404, 500].includes(error.status);
+
+                if (isRetryable) {
+                    continue;
+                }
+                throw error;
             }
+        }
 
-            const parsedResponse = JSON.parse(rawResponse);
-            return interviewReportSchema.parse(parsedResponse);
-        } catch (error) {
-            lastError = error;
-            console.warn(`Model ${model} failed:`, error.name || error.status || error.message);
-
-            const isRetryable =
-                error.name === "ZodError" ||
-                error instanceof SyntaxError ||
-                [503, 429, 404, 500].includes(error.status);
-
-            if (isRetryable) {
-                continue;
-            }
-            throw error;
+        // Agar pehla round 503/429 ki wajah se fail hua to thoda wait kar ke second round try karein
+        if (round < 2 && [503, 429].includes(lastError?.status)) {
+            await sleep(1500);
+        } else {
+            break;
         }
     }
 

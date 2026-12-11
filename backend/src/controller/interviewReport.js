@@ -37,7 +37,6 @@ async function generateInterviewReportController(req, res) {
 
         if (req.file) {
             resumeContent = await extractResumeText(req.file.buffer);
-
             if (!resumeContent.trim()) {
                 return res.status(400).json({
                     success: false,
